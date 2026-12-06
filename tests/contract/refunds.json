@@ -1,0 +1,23 @@
+{
+  "description": "Refunds: VEX Pay reverses full refunds of the methods it can refund; anything else is marked for follow-up, reported to the platform as pending and alerted to ops once, never dropped. Cancels: unknown or already canceled attempts succeed with no effect.",
+  "refundableMethods": ["C2P", "COP"],
+  "refund": [
+    { "name": "full refund of a C2P payment", "request": { "reported": "paid", "method": "C2P", "amount": null, "total": 25.5 }, "expect": { "action": "reverse" } },
+    { "name": "full amount given", "request": { "reported": "paid", "method": "COP", "amount": 120000, "total": 120000 }, "expect": { "action": "reverse" } },
+    { "name": "refund already asked", "request": { "reported": "refund_pending", "method": "C2P", "amount": null, "total": 25.5 }, "expect": { "action": "already_in_process" } },
+    { "name": "not paid yet", "request": { "reported": "pending", "method": "C2P", "amount": null, "total": 25.5 }, "expect": { "action": "reject", "reason": "not_paid" } },
+    { "name": "already refunded", "request": { "reported": "refunded", "method": "C2P", "amount": null, "total": 25.5 }, "expect": { "action": "reject", "reason": "not_paid" } },
+    { "name": "partial refund needs a person", "request": { "reported": "paid", "method": "C2P", "amount": 10, "total": 25.5 }, "expect": { "action": "follow_up", "reason": "partial_refund", "report": "refund_pending", "alert": true } },
+    { "name": "method VEX Pay can't refund", "request": { "reported": "paid", "method": "PAGO_MOVIL", "amount": null, "total": 25.5 }, "expect": { "action": "follow_up", "reason": "manual_refund", "report": "refund_pending", "alert": true } },
+    { "name": "method unknown", "request": { "reported": "paid", "method": null, "amount": null, "total": 25.5 }, "expect": { "action": "follow_up", "reason": "manual_refund", "report": "refund_pending", "alert": true } }
+  ],
+  "afterReversal": [
+    { "confirmed": true, "expect": { "report": "refunded" } },
+    { "confirmed": false, "expect": { "report": "refund_pending" } }
+  ],
+  "cancel": [
+    { "name": "unknown attempt", "stored": null, "expect": { "effect": "none" } },
+    { "name": "open attempt", "stored": { "canceled": false }, "expect": { "effect": "cancel" } },
+    { "name": "cancel twice", "stored": { "canceled": true }, "expect": { "effect": "none" } }
+  ]
+}

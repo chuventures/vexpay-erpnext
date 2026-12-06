@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "api_key",
+  "enabled",
+  "webhook_status",
+  "webhook_endpoint_id",
+  "webhook_secret"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "in_list_view": 1,
+   "label": "API key",
+   "length": 255,
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "webhook_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Webhook",
+   "read_only": 1
+  },
+  {
+   "fieldname": "webhook_endpoint_id",
+   "fieldtype": "Data",
+   "label": "Webhook endpoint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "webhook_secret",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Webhook secret",
+   "length": 255,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VEX Pay",
+ "name": "VEX Pay Company Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "autoname": "field:reference",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference",
+  "payment_request",
+  "company",
+  "attempt",
+  "amount",
+  "currency",
+  "column_break_1",
+  "status",
+  "reported",
+  "closed",
+  "canceled",
+  "follow_up",
+  "session_section",
+  "session_id",
+  "session_url",
+  "session_expires_at",
+  "payment_id",
+  "sync_section",
+  "sync_failures",
+  "next_sync_at",
+  "alerted",
+  "last_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Reference",
+   "length": 64,
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "payment_request",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Payment Request",
+   "options": "Payment Request",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "attempt",
+   "fieldtype": "Int",
+   "label": "Attempt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "VEX Pay status",
+   "read_only": 1
+  },
+  {
+   "default": "none",
+   "fieldname": "reported",
+   "fieldtype": "Data",
+   "label": "Reported to ERPNext",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed",
+   "fieldtype": "Check",
+   "label": "Closed",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "canceled",
+   "fieldtype": "Check",
+   "label": "Payment Request cancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up",
+   "fieldtype": "Data",
+   "label": "Needs review",
+   "read_only": 1
+  },
+  {
+   "fieldname": "session_section",
+   "fieldtype": "Section Break",
+   "label": "Checkout"
+  },
+  {
+   "fieldname": "session_id",
+   "fieldtype": "Data",
+   "label": "Checkout session",
+   "read_only": 1
+  },
+  {
+   "fieldname": "session_url",
+   "fieldtype": "Small Text",
+   "label": "Checkout URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "session_expires_at",
+   "fieldtype": "Datetime",
+   "label": "Checkout ends",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_id",
+   "fieldtype": "Data",
+   "label": "VEX Pay payment",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sync_section",
+   "fieldtype": "Section Break",
+   "label": "Updates"
+  },
+  {
+   "fieldname": "sync_failures",
+   "fieldtype": "Int",
+   "label": "Failed updates",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_sync_at",
+   "fieldtype": "Datetime",
+   "label": "Next try",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "alerted",
+   "fieldtype": "Check",
+   "label": "Alerted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last error",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VEX Pay",
+ "name": "VEX Pay Payment",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "payment_request"
+}

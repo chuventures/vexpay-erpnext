@@ -1,0 +1,23 @@
+{
+  "description": "reference = platform prefix + the platform's attempt id, at most 64 characters, never truncated. Prefix: a lowercase letter, up to 7 more lowercase letters or digits, then '_'. Attempt id: letters, digits and . _ : -. Parsing picks the longest known prefix.",
+  "maxLength": 64,
+  "build": [
+    { "prefix": "tn_", "attemptId": "8d1f0c2a-77b4-4e0e-9a51-0b3c2a1f9e10", "reference": "tn_8d1f0c2a-77b4-4e0e-9a51-0b3c2a1f9e10" },
+    { "prefix": "odoo_", "attemptId": "3fa85f64_S00042-1", "reference": "odoo_3fa85f64_S00042-1" },
+    { "prefix": "ps_", "attemptId": "1_XKBKNABJK", "reference": "ps_1_XKBKNABJK" },
+    { "prefix": "TN_", "attemptId": "1", "error": "bad_prefix" },
+    { "prefix": "tn", "attemptId": "1", "error": "bad_prefix" },
+    { "prefix": "toolongpx_", "attemptId": "1", "error": "bad_prefix" },
+    { "prefix": "tn_", "attemptId": "", "error": "bad_attempt_id" },
+    { "prefix": "tn_", "attemptId": "order 42", "error": "bad_attempt_id" },
+    { "prefix": "tn_", "attemptId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "error": "too_long" }
+  ],
+  "parse": [
+    { "reference": "tn_8d1f0c2a", "prefixes": ["tn_", "shp_"], "expect": { "prefix": "tn_", "attemptId": "8d1f0c2a" } },
+    { "reference": "odoo_db1_S1", "prefixes": ["odoo_", "o_"], "expect": { "prefix": "odoo_", "attemptId": "db1_S1" } },
+    { "reference": "order-1042", "prefixes": ["tn_", "shp_"], "expect": null },
+    { "reference": "tn_", "prefixes": ["tn_"], "expect": null },
+    { "reference": null, "prefixes": ["tn_"], "expect": null },
+    { "reference": "shp_42", "prefixes": ["tn_"], "expect": null }
+  ]
+}

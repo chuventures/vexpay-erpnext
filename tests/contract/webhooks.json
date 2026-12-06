@@ -1,0 +1,708 @@
+{
+  "description": "Feed `body` and `header` to the webhook handler with the clock at `now`, `prefixes` as the plugin's known prefixes, and `attempts` as what the plugin's lookup returns for a reference (missing = unknown). `event`, `rawBody` and `sign` are inputs scripts/sign-fixtures.mjs turns into `body` and `header`; runners use only `body` and `header`. A 200 has the same body whether the event was the plugin's or not.",
+  "now": 1790000000,
+  "toleranceSeconds": 300,
+  "prefixes": [
+    "tn_",
+    "shp_"
+  ],
+  "attempts": {
+    "tn_open": {
+      "secret": "whsec_contract_store_a",
+      "stored": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      }
+    },
+    "tn_paid": {
+      "secret": "whsec_contract_store_a",
+      "stored": {
+        "status": "COMPLETED",
+        "reported": "paid",
+        "closed": true,
+        "canceled": false,
+        "followUp": null
+      }
+    },
+    "tn_nosecret": {
+      "secret": null,
+      "stored": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      }
+    },
+    "tn_failopen": {
+      "secret": "whsec_contract_store_a",
+      "stored": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "sessionClosed": false
+    },
+    "tn_failclosed": {
+      "secret": "whsec_contract_store_a",
+      "stored": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "sessionClosed": true
+    },
+    "shp_open": {
+      "secret": "whsec_contract_store_b",
+      "stored": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "paid",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000001",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "COMPLETED",
+          "close": true,
+          "followUp": null,
+          "report": "paid"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000001\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=080aaeba0cf641abd581babf6d09200966bee2551ab6bf6e93b0271fd2d9aac7"
+    },
+    {
+      "name": "pending",
+      "event": {
+        "event": "payment.pending",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000002",
+          "status": "PENDING",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "PENDING",
+          "close": false,
+          "followUp": null,
+          "report": "pending"
+        }
+      },
+      "body": "{\"event\":\"payment.pending\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000002\",\"status\":\"PENDING\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=e5e1f86a3139860247a49c8148272b2b932ef72facf63a4d2aac541395c857ba"
+    },
+    {
+      "name": "duplicate completed",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000003",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_paid",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "COMPLETED",
+          "close": false,
+          "followUp": null,
+          "report": null
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000003\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_paid\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=f00823436ed11f3b03f57e8c0d9104d0db53dc91362b926cbc8685555859aa27"
+    },
+    {
+      "name": "late pending after completed",
+      "event": {
+        "event": "payment.pending",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000004",
+          "status": "PENDING",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_paid",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": false,
+          "status": "COMPLETED",
+          "close": false,
+          "followUp": null,
+          "report": null
+        }
+      },
+      "body": "{\"event\":\"payment.pending\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000004\",\"status\":\"PENDING\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_paid\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=be803e84a04bf7eebfdfff7f407ad6a87fae71cc4441ac4c09d6c60998b1e5d1"
+    },
+    {
+      "name": "underpaid",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000005",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "underpaid": true,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "UNDERPAID",
+          "close": true,
+          "followUp": "underpaid",
+          "report": null
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000005\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"underpaid\":true,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=697e872019555da455c9024ba94d3bed3054690ae11f5ba042f790e6ec91d55a"
+    },
+    {
+      "name": "failed, session still open",
+      "event": {
+        "event": "payment.failed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000006",
+          "status": "FAILED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_failopen",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "FAILED",
+          "close": false,
+          "followUp": null,
+          "report": null
+        }
+      },
+      "body": "{\"event\":\"payment.failed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000006\",\"status\":\"FAILED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_failopen\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=06e6ba63c957022255baa213a61d69c3f7f484ef0ddc95015f5ab1d9107d1be8"
+    },
+    {
+      "name": "failed, session closed",
+      "event": {
+        "event": "payment.failed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000007",
+          "status": "FAILED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_failclosed",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "FAILED",
+          "close": true,
+          "followUp": null,
+          "report": "failed"
+        }
+      },
+      "body": "{\"event\":\"payment.failed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000007\",\"status\":\"FAILED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_failclosed\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=7774427de5e81de73f99149b691f0ffc3814fe70ca69dc2b66e2bccc18171992"
+    },
+    {
+      "name": "canceled because expired",
+      "event": {
+        "event": "payment.canceled",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000008",
+          "status": "CANCELED",
+          "method": "C2P",
+          "livemode": false,
+          "cancelReason": "expired",
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "CANCELED",
+          "close": true,
+          "followUp": null,
+          "report": "failed"
+        }
+      },
+      "body": "{\"event\":\"payment.canceled\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000008\",\"status\":\"CANCELED\",\"method\":\"C2P\",\"livemode\":false,\"cancelReason\":\"expired\",\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=fb18b48f7c7efbdccca6d978c134ef5e720b119ce5b3f7fb6e9d4f1f7034601d"
+    },
+    {
+      "name": "signed within tolerance (past)",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000009",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1789999701
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "COMPLETED",
+          "close": true,
+          "followUp": null,
+          "report": "paid"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000009\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1789999701,v1=76daa3112a85d68bac0743f7f6542d05516c88496fff0ac50e66fdff4b0b7afc"
+    },
+    {
+      "name": "second platform, its own secret",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000010",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "shp_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_b",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "applied",
+        "body": {
+          "received": true
+        },
+        "decision": {
+          "apply": true,
+          "status": "COMPLETED",
+          "close": true,
+          "followUp": null,
+          "report": "paid"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000010\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"shp_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=cbceefea99ce75a638b34febdb1338772c5c078bf9ffcb3c66c943fb37096acd"
+    },
+    {
+      "name": "forged: signed with another store's secret",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000011",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_b",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 401,
+        "outcome": "bad_signature",
+        "body": {
+          "error": "Invalid signature"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000011\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=a000c3667a80f66845bcb75d1c77b347388c44611339dbe063a1b3b9c577ad3f"
+    },
+    {
+      "name": "forged: no signature",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000012",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": null,
+      "expect": {
+        "http": 401,
+        "outcome": "bad_signature",
+        "body": {
+          "error": "Invalid signature"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000012\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": null
+    },
+    {
+      "name": "replayed: outside tolerance",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000013",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_open",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1789999699
+      },
+      "expect": {
+        "http": 401,
+        "outcome": "bad_signature",
+        "body": {
+          "error": "Invalid signature"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000013\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_open\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1789999699,v1=dcb7214857fb7f8af8df35e35edf79f043d84179967d2240f1554296914eff98"
+    },
+    {
+      "name": "store has no webhook secret",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000014",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_nosecret",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 401,
+        "outcome": "bad_signature",
+        "body": {
+          "error": "Invalid signature"
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000014\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_nosecret\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=3ff7a09283f2cb473412ac7e606d4992802b2258b8ca40892ee7a56ee53719c8"
+    },
+    {
+      "name": "another integration's payment (payment link)",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000015",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "ignored",
+        "body": {
+          "received": true
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000015\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=874f240288563c08ffc89aefdc63743197eb276c87aaea2d01ddf55451e0807a"
+    },
+    {
+      "name": "another integration's reference",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000016",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "order-1042",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "ignored",
+        "body": {
+          "received": true
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000016\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"order-1042\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=53515be90af5d76a2d112a9daba5c10f958dec99bed44ad2a59c2ab140cb8c28"
+    },
+    {
+      "name": "our prefix, unknown attempt (same answer as not ours)",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000017",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_unknown",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": {
+        "secret": "whsec_contract_store_a",
+        "t": 1790000000
+      },
+      "expect": {
+        "http": 200,
+        "outcome": "ignored",
+        "body": {
+          "received": true
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000017\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_unknown\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": "t=1790000000,v1=a13a473c8aa13dc715346c7a163c21ded460a6bae07aa58e95fe45af1db4fa8f"
+    },
+    {
+      "name": "our prefix, unknown attempt, no signature",
+      "event": {
+        "event": "payment.completed",
+        "data": {
+          "paymentId": "00000000-0000-4000-8000-000000000018",
+          "status": "COMPLETED",
+          "method": "C2P",
+          "livemode": false,
+          "checkoutSession": {
+            "id": "cs_test_1",
+            "reference": "tn_unknown",
+            "metadata": {}
+          }
+        },
+        "timestamp": "2026-09-22T12:00:00.000Z"
+      },
+      "sign": null,
+      "expect": {
+        "http": 200,
+        "outcome": "ignored",
+        "body": {
+          "received": true
+        }
+      },
+      "body": "{\"event\":\"payment.completed\",\"data\":{\"paymentId\":\"00000000-0000-4000-8000-000000000018\",\"status\":\"COMPLETED\",\"method\":\"C2P\",\"livemode\":false,\"checkoutSession\":{\"id\":\"cs_test_1\",\"reference\":\"tn_unknown\",\"metadata\":{}}},\"timestamp\":\"2026-09-22T12:00:00.000Z\"}",
+      "header": null
+    },
+    {
+      "name": "invalid JSON",
+      "rawBody": "{not json",
+      "sign": null,
+      "expect": {
+        "http": 400,
+        "outcome": "invalid_json",
+        "body": {
+          "error": "Invalid JSON"
+        }
+      },
+      "body": "{not json",
+      "header": null
+    }
+  ]
+}

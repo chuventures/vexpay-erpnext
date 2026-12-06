@@ -1,0 +1,19 @@
+{
+  "description": "A stored VEX Pay status moves only to the same or a later stage. A missing or unknown status always applies.",
+  "order": { "PENDING": 0, "FAILED": 1, "CANCELED": 1, "UNDERPAID": 2, "COMPLETED": 2, "REVERSED": 3 },
+  "cases": [
+    { "current": null, "next": "PENDING", "apply": true },
+    { "current": "PENDING", "next": "COMPLETED", "apply": true },
+    { "current": "COMPLETED", "next": "PENDING", "apply": false },
+    { "current": "COMPLETED", "next": "FAILED", "apply": false },
+    { "current": "COMPLETED", "next": "COMPLETED", "apply": true },
+    { "current": "FAILED", "next": "COMPLETED", "apply": true },
+    { "current": "FAILED", "next": "PENDING", "apply": false },
+    { "current": "CANCELED", "next": "FAILED", "apply": true },
+    { "current": "UNDERPAID", "next": "COMPLETED", "apply": true },
+    { "current": "COMPLETED", "next": "REVERSED", "apply": true },
+    { "current": "REVERSED", "next": "COMPLETED", "apply": false },
+    { "current": "SOMETHING_NEW", "next": "PENDING", "apply": true },
+    { "current": "COMPLETED", "next": "SOMETHING_NEW", "apply": true }
+  ]
+}

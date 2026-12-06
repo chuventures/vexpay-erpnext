@@ -1,0 +1,13 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_content %}
+<div class="container" style="max-width: 32rem; padding: 3rem 1rem; text-align: center;">
+  <h1 style="font-size: 1.5rem;">{{ title }}</h1>
+  <p class="vexpay-state vexpay-state-{{ state }}">{{ message }}</p>
+  {% if state == "waiting" %}
+  <p><a href="" onclick="window.location.reload(); return false;">{{ _("Refresh") }}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

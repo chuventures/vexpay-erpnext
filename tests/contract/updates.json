@@ -1,0 +1,481 @@
+{
+  "description": "Each case starts from a stored attempt and applies VEX Pay observations in order. After each step the runner compares the decision with `expect`, then moves the stored attempt with nextState(stored, decision, reportOk) (reportOk defaults to true). Observation status EXPIRED means the checkout session ran out with no payment.",
+  "cases": [
+    {
+      "name": "pending then paid",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "PENDING"
+          },
+          "expect": {
+            "apply": true,
+            "status": "PENDING",
+            "close": false,
+            "followUp": null,
+            "report": "pending"
+          }
+        },
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate completed event is reported once",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        },
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "late pending after completed changes nothing",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        },
+        {
+          "observation": {
+            "status": "PENDING"
+          },
+          "expect": {
+            "apply": false,
+            "status": "COMPLETED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "failed try while the session is open, then paid",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "FAILED",
+            "sessionClosed": false
+          },
+          "expect": {
+            "apply": true,
+            "status": "FAILED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        },
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        }
+      ]
+    },
+    {
+      "name": "failed with the session closed fails the order",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "FAILED",
+            "sessionClosed": true
+          },
+          "expect": {
+            "apply": true,
+            "status": "FAILED",
+            "close": true,
+            "followUp": null,
+            "report": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "session expired with no payment",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "EXPIRED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "CANCELED",
+            "close": true,
+            "followUp": null,
+            "report": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "canceled because expired",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "CANCELED",
+            "cancelReason": "expired"
+          },
+          "expect": {
+            "apply": true,
+            "status": "CANCELED",
+            "close": true,
+            "followUp": null,
+            "report": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "canceled because superseded while the session is open",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "CANCELED",
+            "cancelReason": "superseded",
+            "sessionClosed": false
+          },
+          "expect": {
+            "apply": true,
+            "status": "CANCELED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "late failed after paid changes nothing",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        },
+        {
+          "observation": {
+            "status": "FAILED",
+            "sessionClosed": true
+          },
+          "expect": {
+            "apply": false,
+            "status": "COMPLETED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "underpaid is flagged, not reported as paid",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED",
+            "underpaid": true
+          },
+          "expect": {
+            "apply": true,
+            "status": "UNDERPAID",
+            "close": true,
+            "followUp": "underpaid",
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "paid after the platform canceled",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": true,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "PENDING"
+          },
+          "expect": {
+            "apply": true,
+            "status": "PENDING",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        },
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": "paid_after_cancel",
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "reversed after paid reports the refund once",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        },
+        {
+          "observation": {
+            "status": "REVERSED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "REVERSED",
+            "close": false,
+            "followUp": null,
+            "report": "refunded"
+          }
+        },
+        {
+          "observation": {
+            "status": "REVERSED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "REVERSED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "reversal confirmed after a pending refund",
+      "start": {
+        "status": "COMPLETED",
+        "reported": "refund_pending",
+        "closed": true,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "REVERSED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "REVERSED",
+            "close": false,
+            "followUp": null,
+            "report": "refunded"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reversed before anything was reported is not reported",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "REVERSED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "REVERSED",
+            "close": false,
+            "followUp": null,
+            "report": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a refused report is tried again on the next event",
+      "start": {
+        "status": null,
+        "reported": "none",
+        "closed": false,
+        "canceled": false,
+        "followUp": null
+      },
+      "steps": [
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "reportOk": false,
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": true,
+            "followUp": null,
+            "report": "paid"
+          }
+        },
+        {
+          "observation": {
+            "status": "COMPLETED"
+          },
+          "expect": {
+            "apply": true,
+            "status": "COMPLETED",
+            "close": false,
+            "followUp": null,
+            "report": "paid"
+          }
+        }
+      ]
+    }
+  ]
+}

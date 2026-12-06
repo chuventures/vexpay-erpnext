@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "description": "VEX Pay payment gateway settings",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "intro",
+  "accounts",
+  "advanced_section",
+  "api_base_url",
+  "link_secret"
+ ],
+ "fields": [
+  {
+   "fieldname": "intro",
+   "fieldtype": "HTML",
+   "options": "<p>Add one row per company with its VEX Pay API key (a test key to start, a live key once your account is approved). Saving checks each key with VEX Pay and registers this site's webhook.</p>"
+  },
+  {
+   "fieldname": "accounts",
+   "fieldtype": "Table",
+   "label": "Companies",
+   "options": "VEX Pay Company Account"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "advanced_section",
+   "fieldtype": "Section Break",
+   "label": "Advanced"
+  },
+  {
+   "default": "https://api.vexpay.app",
+   "description": "Leave as is unless VEX Pay support asks you to change it.",
+   "fieldname": "api_base_url",
+   "fieldtype": "Data",
+   "label": "VEX Pay API URL"
+  },
+  {
+   "fieldname": "link_secret",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Payment link secret",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "VEX Pay",
+ "name": "VEX Pay Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,23 @@
+{
+  "description": "A failed report to the platform order is retried after 5, 10, 20 ... minutes (capped at 6 hours). After 8 failures retries stop and ops get exactly one alert.",
+  "maxFailures": 8,
+  "firstRetryMs": 300000,
+  "maxRetryMs": 21600000,
+  "cases": [
+    { "failures": 1, "alreadyAlerted": false, "expect": { "retryInMs": 300000, "alert": false } },
+    { "failures": 2, "alreadyAlerted": false, "expect": { "retryInMs": 600000, "alert": false } },
+    { "failures": 3, "alreadyAlerted": false, "expect": { "retryInMs": 1200000, "alert": false } },
+    { "failures": 7, "alreadyAlerted": false, "expect": { "retryInMs": 19200000, "alert": false } },
+    { "failures": 8, "alreadyAlerted": false, "expect": { "retryInMs": null, "alert": true } },
+    { "failures": 8, "alreadyAlerted": true, "expect": { "retryInMs": null, "alert": false } },
+    { "failures": 9, "alreadyAlerted": true, "expect": { "retryInMs": null, "alert": false } }
+  ],
+  "backoff": [
+    { "failures": 0, "ms": 300000 },
+    { "failures": 1, "ms": 300000 },
+    { "failures": 6, "ms": 9600000 },
+    { "failures": 7, "ms": 19200000 },
+    { "failures": 8, "ms": 21600000 },
+    { "failures": 20, "ms": 21600000 }
+  ]
+}

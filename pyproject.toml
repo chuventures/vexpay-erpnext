@@ -1,0 +1,46 @@
+[project]
+name = "vexpay_erpnext"
+authors = [{ name = "Chu Ventures", email = "soporte@vexpay.app" }]
+description = "VEX Pay payment gateway for ERPNext v15 and v16 (Frappe payments app)"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { file = "LICENSE" }
+dynamic = ["version"]
+# requests ships with Frappe; nothing else is needed.
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<17.0.0"
+erpnext = ">=15.0.0,<17.0.0"
+
+# Pure-Python tests (no bench): `uv run pytest`. Frappe-level tests live in vexpay_erpnext/tests
+# and run with `bench --site <site> run-tests --app vexpay_erpnext`.
+[dependency-groups]
+dev = ["pytest>=8", "requests>=2.25"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# Lint (CI job `lint`): `uvx ruff@0.17.6 check .`. The code is not ruff-formatted, so CI checks
+# lint only, not `ruff format`. vexpay_erpnext/core/vexpay_core.py is a byte-identical copy of the
+# shared Python core and is never linted or edited here.
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["vexpay_erpnext/core/vexpay_core.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# Long lines are the house style (one call per line); the formatter is not used.
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vexpay_erpnext", "fake_frappe"]
