@@ -2,8 +2,6 @@
 
 # VEX Pay for ERPNext
 
-[![CI](https://github.com/chuventures/vexpay-erpnext/actions/workflows/ci.yml/badge.svg)](https://github.com/chuventures/vexpay-erpnext/actions/workflows/ci.yml)
-
 A Frappe app (`vexpay_erpnext`) that adds **VEX Pay** as a payment gateway to ERPNext v15 and v16.
 VEX Pay takes payments in Venezuela, in bolívares and USDT. Your customers pay a Payment Request
 (the payment link emailed with a Sales Invoice or Sales Order) on VEX Pay's hosted checkout; when
@@ -55,6 +53,7 @@ uv run --with pytest --with requests pytest -q            # pure-Python tests, n
 uvx ruff@0.17.6 check .                                   # lint
 bench --site <site> set-config allow_tests true
 bench --site <site> run-tests --app vexpay_erpnext        # Frappe tests, on a bench with erpnext and payments
+scripts/bench-docker.sh                                   # or: a fresh ERPNext v15 bench in Docker, then the Frappe tests
 ```
 
 `vexpay_erpnext/core/vexpay_core.py` is VEX Pay's shared Python core and `tests/contract/` the
