@@ -1,6 +1,6 @@
 [project]
 name = "vexpay_erpnext"
-authors = [{ name = "Chu Ventures", email = "soporte@vexpay.app" }]
+authors = [{ name = "Chu Capital, C.A.", email = "hi@vexpay.app" }]
 description = "VEX Pay payment gateway for ERPNext v15 and v16 (Frappe payments app)"
 requires-python = ">=3.10"
 readme = "README.md"

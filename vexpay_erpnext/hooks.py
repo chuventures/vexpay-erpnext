@@ -1,8 +1,8 @@
 app_name = "vexpay_erpnext"
 app_title = "VEX Pay"
-app_publisher = "Chu Ventures"
+app_publisher = "Chu Capital, C.A."
 app_description = "VEX Pay payment gateway for ERPNext: customers pay Payment Requests on VEX Pay's hosted checkout."
-app_email = "soporte@vexpay.app"
+app_email = "hi@vexpay.app"
 app_license = "mit"
 
 # `bench install-app` installs these first and stops, naming the app, when one isn't in the bench.
