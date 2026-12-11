@@ -200,3 +200,22 @@ def test_cancel_effect():
     assert gw.cancel_effect(OPEN) == "cancel"
     assert gw.cancel_effect({**OPEN, "canceled": 1}) == "none"
     assert gw.cancel_effect(None) == "none"
+
+
+def test_gateway_account_message_gets_the_pay_link_once():
+    default = "Please click on the link below to make your payment"
+    with_link = gw.with_pay_link(default)
+    assert with_link.startswith(default)
+    assert '<a href="{{ payment_url }}">Pay with VEX Pay</a>' in with_link
+    assert gw.with_pay_link(with_link) == with_link
+    assert gw.with_pay_link(None, "Pagar con VEX Pay") == '<p><a href="{{ payment_url }}">Pagar con VEX Pay</a></p>'
+    own = 'Hola {{ doc.customer }}: <a href="{{ payment_url }}">paga aquí</a>'
+    assert gw.with_pay_link(own) == own
+
+
+def test_a_reinstalled_site_with_the_same_name_gets_new_references():
+    # Its Payment Request numbers start again; the same reference would be a reused Idempotency-Key (409).
+    first = gw.reference_for("erp.example.com", "ACC-PRQ-2026-00001", 1, "secret-of-install-1")
+    again = gw.reference_for("erp.example.com", "ACC-PRQ-2026-00001", 1, "secret-of-install-2")
+    assert first != again and first.startswith("erpn_") and again.endswith("_ACC-PRQ-2026-00001")
+    assert gw.reference_for("erp.example.com", "ACC-PRQ-2026-00001", 1, "secret-of-install-1") == first

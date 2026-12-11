@@ -55,19 +55,22 @@ def check_currency(currency: Optional[str]) -> str:
     return code
 
 
-def site_hash(site: str) -> str:
-    """Eight hex characters of the site name: two sites on one VEX Pay account never share a reference."""
-    return hashlib.sha256(site.encode()).hexdigest()[:8]
+def site_hash(site: str, install_secret: Optional[str] = None) -> str:
+    """Eight hex characters of the site name and this install's secret: two sites on one VEX Pay
+    account never share a reference, and neither does a site reinstalled under the same name, whose
+    Payment Request numbers start again (VEX Pay would refuse the repeated Idempotency-Key with a 409)."""
+    seed = site if not install_secret else f"{site}\n{install_secret}"
+    return hashlib.sha256(seed.encode()).hexdigest()[:8]
 
 
-def attempt_id(site: str, payment_request: str, attempt: int = 1) -> str:
-    return f"{site_hash(site)}_{payment_request}" + (f"-{attempt}" if attempt > 1 else "")
+def attempt_id(site: str, payment_request: str, attempt: int = 1, install_secret: Optional[str] = None) -> str:
+    return f"{site_hash(site, install_secret)}_{payment_request}" + (f"-{attempt}" if attempt > 1 else "")
 
 
-def reference_for(site: str, payment_request: str, attempt: int = 1) -> str:
+def reference_for(site: str, payment_request: str, attempt: int = 1, install_secret: Optional[str] = None) -> str:
     """D3: ``erpn_<site hash>_<Payment Request name>[-<attempt>]``, built by the core: at most 64
     characters and never truncated, so a name that doesn't fit is refused instead."""
-    result = core.build_reference(PREFIX, attempt_id(site, payment_request, attempt))
+    result = core.build_reference(PREFIX, attempt_id(site, payment_request, attempt, install_secret))
     if "error" in result:
         if result["error"] == "too_long":
             raise VexPayError("Payment Request {0} can't be paid with VEX Pay: its name is too long for a VEX Pay reference. Use a shorter naming series.", payment_request)
@@ -134,6 +137,22 @@ def pay_link_token(secret: str, payment_request: str) -> str:
 
 def pay_link_token_ok(secret: str, payment_request: str, token: Optional[str]) -> bool:
     return bool(token) and hmac.compare_digest(pay_link_token(secret, payment_request), str(token))
+
+
+PAY_LINK_LABEL = "Pay with VEX Pay"
+
+
+def with_pay_link(message: Optional[str], label: str = PAY_LINK_LABEL) -> str:
+    """The Payment Gateway Account's email message, with the pay link added when it has none.
+
+    ERPNext emails a Payment Request with only this message, rendered with ``payment_url``; the form's
+    default text ("Please click on the link below…") has no link, so a customer would get an email
+    with nothing to click. A message that already uses ``payment_url`` is left as it is."""
+    text = (message or "").rstrip()
+    if "payment_url" in text:
+        return text
+    link = f'<p><a href="{{{{ payment_url }}}}">{label}</a></p>'
+    return f"{text}\n\n{link}" if text else link
 
 
 def is_public_url(url: str) -> bool:

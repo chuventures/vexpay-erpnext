@@ -46,74 +46,15 @@ jobs:
       - run: uv run --python ${{ matrix.python }} --with pytest --with requests pytest -q -p no:cacheprovider
 
   bench:
-    name: Bench tests (ERPNext v15)
+    name: Bench tests (ERPNext v${{ matrix.version }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
-
-    services:
-      redis-cache:
-        image: redis:7-alpine
-        ports:
-          - 13000:6379
-      redis-queue:
-        image: redis:7-alpine
-        ports:
-          - 11000:6379
-      mariadb:
-        image: mariadb:10.6
-        env:
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=2s --health-retries=3
-
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['15', '16']
     steps:
-      - name: Clone
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.11'
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 18
-
-      - name: Install MariaDB client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client
-
-      - name: Setup bench
-        run: |
-          pip install frappe-bench
-          bench init --frappe-branch version-15 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
-          mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
-          mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
-
-      - name: Get apps
-        working-directory: /home/runner/frappe-bench
-        run: |
-          bench get-app --branch version-15 --skip-assets erpnext
-          bench get-app --branch version-15 --skip-assets payments
-          bench get-app --skip-assets vexpay_erpnext "$GITHUB_WORKSPACE"
-          bench setup requirements --dev
-
-      - name: Create the test site
-        working-directory: /home/runner/frappe-bench
-        run: |
-          bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app erpnext
-          bench --site test_site install-app payments
-          bench --site test_site install-app vexpay_erpnext
-        env:
-          CI: 'Yes'
-
-      - name: Run tests
-        working-directory: /home/runner/frappe-bench
-        run: |
-          bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app vexpay_erpnext
-        env:
-          TYPE: server
-          CI: 'Yes'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The official frappe/erpnext image with MariaDB and Redis: install-app without and with the
+      # payments app, then `bench run-tests --app vexpay_erpnext` (scripts/bench-docker.sh).
+      - run: bash scripts/bench-docker.sh ${{ matrix.version }}

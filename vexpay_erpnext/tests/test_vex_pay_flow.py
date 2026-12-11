@@ -207,6 +207,16 @@ class TestVexPay(TestCase):
                                   submit_doc=1, mute_email=1, return_doc=1)
         return si, pr
 
+    def test_emailed_message_carries_the_pay_link(self):
+        # ERPNext's default gateway message has no link; the app adds it, so the email can be paid.
+        account = frappe.get_doc("Payment Gateway Account", gateway_account(self.company))
+        account.message = "Please click on the link below to make your payment"
+        account.save()
+        self.assertIn("{{ payment_url }}", account.message)
+        _si, pr = self._payment_request()
+        pr.set_payment_request_url()  # what a submit that sends the email does first (muted here)
+        self.assertIn(erp.pay_link(pr.name), pr.get_message())
+
     def _open_link(self, pr):
         q = {k: v[0] for k, v in parse_qs(urlparse(erp.pay_link(pr.name)).query).items()}
         self.assertTrue(erp.token_ok(q["request"], q["token"]))

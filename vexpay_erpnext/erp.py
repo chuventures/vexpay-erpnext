@@ -132,7 +132,7 @@ def checkout_url(payment_request):
         return latest.session_url
 
     number = (latest.attempt + 1) if latest else 1
-    reference = gw.reference_for(frappe.local.site, payment_request, number)
+    reference = gw.reference_for(frappe.local.site, payment_request, number, link_secret())
     amount = pr.get("outstanding_amount") or pr.grand_total
     doc = frappe.get_doc({
         "doctype": PAYMENT, "reference": reference, "payment_request": payment_request, "company": company,
@@ -146,7 +146,7 @@ def checkout_url(payment_request):
         amount=amount, currency=currency, reference=reference,
         description=f"{company} · {label} {pr.reference_name}",
         return_url=return_url(payment_request),
-        metadata={"erpnext_payment_request": payment_request, "erpnext_site": gw.site_hash(frappe.local.site)},
+        metadata={"erpnext_payment_request": payment_request, "erpnext_site": gw.site_hash(frappe.local.site, link_secret())},
     )
     session = client.create_checkout_session(params, reference)
     doc.db_set({"session_id": session.get("id"), "session_url": session.get("url"), "session_expires_at": gw.session_expiry(now)})
@@ -271,6 +271,12 @@ def sync_one(reference):
     # Nothing new: bump modified so it isn't re-read on every run.
     frappe.db.set_value(PAYMENT, reference, "modified", now_datetime(), update_modified=False)
     return None
+
+
+def on_gateway_account_validate(doc, method=None):
+    """A VEX Pay Payment Gateway Account's message always carries the pay link (gateway.with_pay_link)."""
+    if doc.payment_gateway == gw.GATEWAY:
+        doc.message = gw.with_pay_link(doc.message, _(gw.PAY_LINK_LABEL))
 
 
 def on_payment_request_cancel(doc, method=None):

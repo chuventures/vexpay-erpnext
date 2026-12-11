@@ -28,3 +28,4 @@
 "Refresh","Actualizar"
 "Missing app","Falta una app"
 "VEX Pay needs the {0} app on this site. Install it first, for example: bench get-app {1} && bench --site {2} install-app {1}","VEX Pay necesita la app {0} en este sitio. Instálala primero, por ejemplo: bench get-app {1} && bench --site {2} install-app {1}"
+"Pay with VEX Pay","Pagar con VEX Pay"

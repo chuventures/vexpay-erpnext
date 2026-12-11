@@ -97,7 +97,7 @@ def test_customer_pays_an_invoice_and_a_duplicate_makes_no_second_entry(env):
     assert res["type"] == "redirect" and res["location"] == "https://pay.vexpay.app/pay/cs_1"
     params, idem = vexpay.created[0]
     reference = params["reference"]
-    assert reference == "erpn_" + gw.site_hash("erp.example.com") + "_ACC-PRQ-2026-00001" == idem
+    assert reference == "erpn_" + gw.site_hash("erp.example.com", "link-secret") + "_ACC-PRQ-2026-00001" == idem
     assert params["amountUsd"] == 25.0 and params["successUrl"].startswith("https://erp.example.com/vexpay_return?")
 
     # Opening the link again before paying reuses the session.

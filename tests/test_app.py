@@ -15,6 +15,9 @@ def test_hooks_require_payments_and_run_the_check_every_10_minutes():
     assert hooks.required_apps == ["payments", "erpnext"]
     assert hooks.scheduler_events == {"cron": {"*/10 * * * *": ["vexpay_erpnext.erp.sweep"]}}
     assert hooks.doc_events["Payment Request"]["on_cancel"] == "vexpay_erpnext.erp.on_payment_request_cancel"
+    assert hooks.doc_events["Payment Gateway Account"]["validate"] == "vexpay_erpnext.erp.on_gateway_account_validate"
+    # erpnext.setup.utils.before_tests is gone in v16; the app's own hook works on v15 and v16.
+    assert hooks.before_tests == "vexpay_erpnext.tests.setup.before_tests"
 
 
 def test_install_stops_and_names_the_missing_app():

@@ -13,10 +13,14 @@ after_install = "vexpay_erpnext.install.after_install"
 before_uninstall = "vexpay_erpnext.install.before_uninstall"
 
 # `bench run-tests --app vexpay_erpnext` runs only this app's before_tests hooks: complete ERPNext's
-# setup wizard (countries, currencies, a company) like the payments app does. Tests only.
-before_tests = "erpnext.setup.utils.before_tests"
+# setup wizard (countries, currencies, a company). Tests only; v16 has no erpnext.setup.utils.before_tests.
+before_tests = "vexpay_erpnext.tests.setup.before_tests"
 
 doc_events = {
+    # The emailed message must hold the pay link (ERPNext's default text has none).
+    "Payment Gateway Account": {
+        "validate": "vexpay_erpnext.erp.on_gateway_account_validate",
+    },
     "Payment Request": {
         "on_cancel": "vexpay_erpnext.erp.on_payment_request_cancel",
     },
